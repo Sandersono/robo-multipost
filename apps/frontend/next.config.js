@@ -35,14 +35,16 @@ const nextConfig = {
   },
   reactStrictMode: false,
   transpilePackages: ['crypto-hash'],
-  // Enable production sourcemaps for Sentry
-  productionBrowserSourceMaps: true,
+  // No browser source maps in production: with them on, the front-end source
+  // was readable under /_next/static/**/*.js.map (security audit, 2026-10-23).
+  productionBrowserSourceMaps: false,
 
-  // Custom webpack config to ensure sourcemaps are generated properly
+  // Source maps for the server bundle only; the browser bundle ships without
+  // them. Sentry's deleteSourcemapsAfterUpload only runs when the upload
+  // succeeds, so a hidden client map could still end up public.
   webpack: (config, { buildId, dev, isServer, defaultLoaders }) => {
-    // Enable sourcemaps for both client and server in production
     if (!dev) {
-      config.devtool = isServer ? 'source-map' : 'hidden-source-map';
+      config.devtool = isServer ? 'source-map' : false;
     }
 
     return config;
